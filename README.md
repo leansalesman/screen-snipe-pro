@@ -11,7 +11,7 @@ It's a single .exe of about 50 KB that waits in the system tray. There's nothing
 ## What it does
 
 - **Smart snap.** Point at a card, paragraph, banner or window and it highlights just that part. Click to take it.
-- **Copies automatically.** The shot is on your clipboard as soon as you pick an area, ready to paste into an email or chat.
+- **Copies automatically.** The shot is on your clipboard as soon as you pick an area, ready to paste into an email or chat. A small "Copied" message confirms it when you close the snipper.
 - **Red marker.** Draw on the shot before you paste or save it. The marked version is copied too.
 - **One-click PNG.** Saves straight to Downloads (or Pictures) with no file dialog.
 - **Whole screen in one press.** Copies and saves the screen you're working on.

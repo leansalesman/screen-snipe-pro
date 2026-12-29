@@ -26,6 +26,10 @@ sealed class Overlay : Form
     public bool CloseAfter;
     /// <summary>True when the clipboard already holds the picture as it stands.</summary>
     public bool Copied;
+    /// <summary>True once an area was picked and a copy was attempted.</summary>
+    public bool Tried;
+    /// <summary>True when closing by Done or Save, which report for themselves.</summary>
+    public bool Finished;
     readonly Timer later = new Timer();
 
     readonly Native.Surface shot, dim, back;
@@ -410,6 +414,7 @@ sealed class Overlay : Form
         if (!later.Enabled || mode != Mode.Ready) return;
         later.Stop();
         using (Bitmap b = Render2()) Copied = CopyNow(b);
+        Tried = true;
         if (Visible) Refresh2();
     }
 
@@ -432,6 +437,7 @@ sealed class Overlay : Form
     void Finish(bool save)
     {
         later.Stop();
+        Finished = true;
         Bitmap b = Render2();
         Hide();
         Action<Bitmap, bool> done = Done;

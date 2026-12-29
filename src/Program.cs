@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Screen Snipe Pro")]
 [assembly: AssemblyProduct("Screen Snipe Pro")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 static class Art
@@ -97,6 +97,7 @@ sealed class Toast : Form
 /// <summary>Lives in the tray, listens for the hotkeys, and delivers finished shots.</summary>
 sealed class App : Form
 {
+    const string CopiedText = "Copied", BusyText = "Clipboard was busy. Nothing copied.";
     const int SnipId = 1, FullId = 2, WM_HOTKEY = 0x0312, WM_RECORD = 0x8001;
     public static readonly int WM_OPEN = Native.RegisterWindowMessage("ScreenSnipePro.Open");
 
@@ -204,7 +205,11 @@ sealed class App : Form
                 using (MemoryStream png = new MemoryStream()) { b.Save(png, ImageFormat.Png); return ToClipboard(b, png); }
             };
             now.CloseAfter = cfg.CloseAfter;
-            overlay.FormClosed += delegate { overlay = null; };
+            now.FormClosed += delegate
+            {
+                overlay = null;
+                if (now.Tried && !now.Finished) Say(now.Copied ? CopiedText : BusyText, null, Screen.FromPoint(Cursor.Position).Bounds);
+            };
             overlay.Show();
         }
         catch (Exception e) { overlay = null; Say("Couldn't capture: " + e.Message, null, Screen.PrimaryScreen.Bounds); }
@@ -246,7 +251,7 @@ sealed class App : Form
         }
         string msg = saveError != null ? "Not saved: " + saveError
             : path != null ? "Saved to " + new DirectoryInfo(Path.GetDirectoryName(path)).Name + (copied ? " and copied" : ", but the clipboard was busy")
-            : copied ? "Copied" : "Clipboard was busy. Nothing copied.";
+            : copied ? CopiedText : BusyText;
         Say(msg, path, screen);
         GC.Collect();
     }
