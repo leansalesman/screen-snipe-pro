@@ -57,7 +57,10 @@ static class OverlayTest
 
         Open(); Drag(500, 300, 100, 100); Is("backwards drag", Sel, Rectangle.FromLTRB(100, 100, 501, 301));
         Drag(700, 500, 900, 600); Is("new area outside", Sel, Rectangle.FromLTRB(700, 500, 901, 601));
-        M("OnMouseDown", 800, 550, 1, MouseButtons.Right); Key(Keys.Escape); Is("escape cancels", got == null && o.IsDisposed, true);
+        Key(Keys.Escape); Is("escape closes", got == null && o.IsDisposed, true);
+        Open(); Drag(500, 300, 100, 100); M("OnMouseDown", 200, 200, 1, MouseButtons.Right); Is("right press waits for release", o.IsDisposed, false);
+        M("OnMouseUp", 200, 200, 1, MouseButtons.Right); Is("right-click closes a drawn area", o.IsDisposed && copies == 1, true);
+        Open(); M("OnMouseDown", 200, 200, 1, MouseButtons.Right); M("OnMouseUp", 200, 200, 1, MouseButtons.Right); Is("right-click closes before drawing", o.IsDisposed && copies == 0, true);
         Open(); Drag(0, 0, 1199, 699); Is("whole area", Sel, new Rectangle(0, 0, 1200, 700)); Shot(a[1]); Click(4); Is("X closes, no picture", got == null && o.IsDisposed, true);
         Open(); shift = true; M("OnMouseMove", 201, 251); Is("shift picks window", Sel, new Rectangle(100, 100, 600, 400)); shift = false;
         M("OnMouseMove", 202, 252); Is("letting go goes back", Sel, new Rectangle(120, 200, 300, 250));

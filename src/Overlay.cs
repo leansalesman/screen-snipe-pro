@@ -40,7 +40,7 @@ sealed class Overlay : Form
     Rectangle sel, startSel, bar, tag, lastDamage;
     Point start, mouse;
     Edge edge;
-    bool marker;
+    bool marker, rightDown;
     enum Kind { Section, Panel, Window, Screen }
     struct Pick { public Rectangle Box; public Kind Kind; }
     Kind level = Kind.Section; // Window or Screen once the wheel reaches them, so it stays there
@@ -213,12 +213,7 @@ sealed class Overlay : Form
     protected override void OnMouseDown(MouseEventArgs e)
     {
         mouse = e.Location;
-        if (e.Button == MouseButtons.Right)
-        {
-            if (mode == Mode.Pick) Close();
-            else if (mode == Mode.Ready) { Reset(); Refresh2(); }
-            return;
-        }
+        if (e.Button == MouseButtons.Right) { rightDown = true; return; }
         if (e.Button != MouseButtons.Left) return;
         start = e.Location;
         if (mode == Mode.Pick) { mode = Mode.Pressed; return; }
@@ -309,6 +304,8 @@ sealed class Overlay : Form
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
+        // Right-click puts everything away. Waiting for the release keeps the click from reaching the window below.
+        if (e.Button == MouseButtons.Right && rightDown) { Close(); return; }
         if (e.Button != MouseButtons.Left) return;
         mouse = e.Location;
         if (mode == Mode.Pressed)
@@ -417,8 +414,6 @@ sealed class Overlay : Form
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e) { CopyPending(); base.OnFormClosing(e); }
-
-    void Reset() { later.Stop(); strokes.Clear(); marker = false; mode = Mode.Pick; hot = Cmd.None; level = Kind.Section; step = 0; Hover(); Cursor = Cursors.Cross; }
 
     Bitmap Render2()
     {

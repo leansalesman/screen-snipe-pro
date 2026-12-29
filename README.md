@@ -47,7 +47,7 @@ You can change both in Settings. Clicking the tray icon also starts a snip.
 | Scroll while the marker is on | Change its thickness |
 | Ctrl + Z | Undo a mark |
 | S | Save as PNG |
-| Enter or Esc | Finish |
+| Right-click, Enter or Esc | Finish and close |
 
 ## Settings
 
